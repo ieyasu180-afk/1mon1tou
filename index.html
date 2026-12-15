@@ -1,880 +1,157 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>タイピング一問一答メーカー（複数別解対応）</title>
-  <style>
-    :root {
-      --bg-main: #0f172a;
-      --bg-card: #1e293b;
-      --bg-input: #0b1120;
-      --bg-hover: #273549;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --correct: #4ade80;
-      --correct-soft: rgba(74, 222, 128, 0.14);
-      --incorrect: #f87171;
-      --incorrect-soft: rgba(248, 113, 113, 0.14);
-      --warning: #fbbf24;
-      --warning-soft: rgba(251, 191, 36, 0.14);
-      --radius-lg: 16px;
-      --radius-md: 10px;
-      --radius-sm: 6px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      min-height: 100vh;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Header & Navigation */
-    header {
-      background-color: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .header-inner {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 0.85rem 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.02em;
-    }
-
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--accent), #2563eb);
-      color: #0f172a;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 1rem;
-    }
-
-    .nav-tabs {
-      display: flex;
-      background: var(--bg-input);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .nav-tab:hover {
-      color: var(--text-main);
-    }
-
-    .nav-tab.active {
-      background: var(--accent);
-      color: #0f172a;
-      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.25);
-    }
-
-    .badge {
-      font-size: 0.75rem;
-      padding: 0.1rem 0.45rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: inherit;
-      font-weight: 700;
-    }
-
-    .nav-tab.active .badge {
-      background: rgba(15, 23, 42, 0.2);
-    }
-
-    /* Main Container */
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
-    }
-
-    .view-section {
-      display: none;
-    }
-
-    .view-section.active {
-      display: block;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Cards & Common Controls */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
-    }
-
-    .card + .card {
-      margin-top: 1.25rem;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 0.4rem;
-    }
-
-    input[type="text"], textarea {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      color: var(--text-main);
-      padding: 0.75rem 0.95rem;
-      font-size: 1rem;
-      font-family: inherit;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    input[type="text"]:focus, textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    input[type="text"]::placeholder, textarea::placeholder {
-      color: #475569;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 0.65rem 1.15rem;
-      font-size: 0.92rem;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      user-select: none;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #0f172a;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-input);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-hover);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-      padding: 0.45rem 0.75rem;
-    }
-
-    .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
-    }
-
-    .btn-danger-soft {
-      background: var(--incorrect-soft);
-      color: var(--incorrect);
-      border: 1px solid rgba(248, 113, 113, 0.25);
-    }
-
-    .btn-danger-soft:hover {
-      background: rgba(248, 113, 113, 0.24);
-    }
-
-    .btn-warning-soft {
-      background: var(--warning-soft);
-      color: var(--warning);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-    }
-
-    .btn-warning-soft:hover {
-      background: rgba(251, 191, 36, 0.24);
-    }
-
-    .btn-sm {
-      padding: 0.4rem 0.75rem;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    /* ================= QUIZ VIEW ================= */
-    .quiz-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .mode-pills {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-
-    .mode-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 0.45rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    .mode-pill:hover {
-      color: var(--text-main);
-      border-color: #475569;
-    }
-
-    .mode-pill.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .mode-pill.missed-pill.active {
-      background: var(--warning-soft);
-      border-color: var(--warning);
-      color: var(--warning);
-    }
-
-    .stats-bar {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      background: var(--bg-card);
-      padding: 0.45rem 0.95rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .stats-bar strong {
-      color: var(--text-main);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .stats-bar .score-ok {
-      color: var(--correct);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: var(--bg-card);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 1.5rem;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #60a5fa);
-      transition: width 0.3s ease;
-    }
-
-    .quiz-card {
-      padding: 2.25rem 1.75rem;
-      text-align: center;
-    }
-
-    .question-meta {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.75rem;
-    }
-
-    .question-prompt {
-      font-size: clamp(1.35rem, 3.5vw, 2rem);
-      font-weight: 700;
-      line-height: 1.45;
-      margin-bottom: 1.25rem;
-      word-break: break-word;
-    }
-
-    .hint-area {
-      min-height: 1.8rem;
-      margin-bottom: 1.25rem;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .hint-chip {
-      background: var(--warning-soft);
-      color: var(--warning);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      padding: 0.25rem 0.75rem;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .answer-box-wrap {
-      max-width: 540px;
-      margin: 0 auto;
-    }
-
-    #quiz-input {
-      font-size: 1.2rem;
-      padding: 0.95rem 1.15rem;
-      text-align: center;
-      border-width: 2px;
-    }
-
-    #quiz-input.state-correct {
-      border-color: var(--correct);
-      background: var(--correct-soft);
-      color: var(--correct);
-    }
-
-    #quiz-input.state-incorrect {
-      border-color: var(--incorrect);
-      background: var(--incorrect-soft);
-      color: var(--incorrect);
-    }
-
-    .quiz-actions {
-      max-width: 540px;
-      margin: 1rem auto 0;
-      display: flex;
-      gap: 0.65rem;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .quiz-actions .btn-primary,
-    .quiz-actions .btn-next-state {
-      flex: 1;
-      min-width: 170px;
-      padding: 0.85rem 1.25rem;
-      font-size: 1rem;
-    }
-
-    .btn-next-state {
-      background: var(--text-main);
-      color: #0f172a;
-    }
-
-    .btn-next-state:hover {
-      background: #e2e8f0;
-    }
-
-    /* Feedback Box */
-    .feedback-panel {
-      max-width: 540px;
-      margin: 1.35rem auto 0;
-      padding: 1.15rem 1.25rem;
-      border-radius: var(--radius-md);
-      text-align: left;
-      display: none;
-      animation: fadeIn 0.18s ease;
-    }
-
-    .feedback-panel.show {
-      display: block;
-    }
-
-    .feedback-panel.is-correct {
-      background: var(--correct-soft);
-      border: 1px solid rgba(74, 222, 128, 0.35);
-    }
-
-    .feedback-panel.is-incorrect {
-      background: var(--incorrect-soft);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-    }
-
-    .feedback-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-
-    .feedback-status {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .is-correct .feedback-status { color: var(--correct); }
-    .is-incorrect .feedback-status { color: var(--incorrect); }
-
-    .feedback-user-ans {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .primary-answer-row {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
-      margin-top: 0.25rem;
-    }
-
-    .alt-answers-row {
-      margin-top: 0.65rem;
-      padding-top: 0.65rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .answer-tag {
-      display: inline-block;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-main);
-      padding: 0.18rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 500;
-    }
-
-    .answer-tag.matched {
-      border-color: var(--correct);
-      color: var(--correct);
-      background: rgba(74, 222, 128, 0.12);
-    }
-
-    .kbd-hint {
-      margin-top: 1.25rem;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    kbd {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.1rem 0.4rem;
-      font-family: inherit;
-      font-size: 0.75rem;
-      color: var(--text-main);
-    }
-
-    /* Summary Result Card */
-    .summary-card {
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      display: none;
-    }
-
-    .summary-card.show {
-      display: block;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      max-width: 460px;
-      margin: 1.5rem auto 2rem;
-    }
-
-    .summary-stat {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem 0.5rem;
-    }
-
-    .summary-stat-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 0.25rem;
-    }
-
-    .summary-stat-val {
-      font-size: 1.65rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ================= MANAGE VIEW ================= */
-    .form-group {
-      margin-bottom: 1.15rem;
-    }
-
-    .answer-inputs-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
-    .answer-input-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .answer-index-badge {
-      min-width: 58px;
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 0.3rem 0.4rem;
-      border-radius: 6px;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .answer-input-row:first-child .answer-index-badge {
-      background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: var(--accent);
-    }
-
-    .btn-remove-ans {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      width: 38px;
-      height: 42px;
-      border-radius: var(--radius-md);
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-
-    .btn-remove-ans:hover {
-      background: var(--incorrect-soft);
-      border-color: rgba(248, 113, 113, 0.4);
-      color: var(--incorrect);
-    }
-
-    .helper-text {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 0.45rem;
-    }
-
-    .form-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Bulk Import Collapsible */
-    .bulk-toggle-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .bulk-body {
-      display: none;
-      margin-top: 1rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-
-    .bulk-body.open {
-      display: block;
-    }
-
-    /* Question List */
-    .list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-
-    .search-box {
-      max-width: 260px;
-      padding: 0.5rem 0.85rem !important;
-      font-size: 0.88rem !important;
-    }
-
-    .question-items {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .q-item {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.15rem;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1rem;
-      transition: border-color 0.16s ease;
-    }
-
-    .q-item:hover {
-      border-color: #475569;
-    }
-
-    .q-item-main {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .q-item-question {
-      font-weight: 700;
-      font-size: 1rem;
-      margin-bottom: 0.5rem;
-      word-break: break-word;
-    }
-
-    .q-item-answers {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .q-ans-pill {
-      font-size: 0.82rem;
-      padding: 0.18rem 0.6rem;
-      border-radius: 6px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-
-    .q-ans-pill.primary {
-      background: var(--accent-soft);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .q-item-actions {
-      display: flex;
-      gap: 0.4rem;
-      flex-shrink: 0;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 2.5rem 1rem;
-      color: var(--text-muted);
-    }
-
-    /* Toast Notification with Undo */
-    .toast-container {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      max-width: calc(100vw - 2.5rem);
-    }
-
-    .toast {
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: var(--text-main);
-      padding: 0.75rem 1rem;
-      border-radius: 12px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-      font-size: 0.88rem;
-      animation: slideUp 0.2s ease;
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 600px) {
-      .q-item {
-        flex-direction: column;
+  <title>TypeDeck - URL共有対応 タイピング一問一答</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- LZ-String (URL圧縮用ライブラリ・オフライン時はフォールバック動作) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            zinc: {
+              850: '#1f1f23',
+              925: '#111114',
+              950: '#09090b',
+            }
+          }
+        }
       }
-      .q-item-actions {
-        width: 100%;
-        justify-content: flex-end;
-        border-top: 1px solid var(--border);
-        padding-top: 0.65rem;
-      }
-      .quiz-card {
-        padding: 1.5rem 1.15rem;
-      }
-    }
-  </style>
+    };
+  </script>
 </head>
-<body>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500 selection:text-zinc-950">
 
-  <!-- Header -->
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">Q</div>
-        <span>一問一答タイピング</span>
+  <!-- トースト通知エリア（alert代替） -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-40 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <!-- ロゴ -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-emerald-400 text-zinc-950 font-mono font-bold text-base flex items-center justify-center shrink-0 shadow-md shadow-cyan-500/15">
+          Q
+        </div>
+        <span class="font-bold text-base sm:text-lg tracking-tight truncate">TypeDeck</span>
       </div>
-      <nav class="nav-tabs" role="tablist">
-        <button class="nav-tab active" id="tab-quiz" onclick="switchTab('quiz')">
-          クイズ
+
+      <!-- ナビゲーション＆共有ボタン -->
+      <div class="flex items-center gap-2">
+        <nav class="flex bg-zinc-900 p-1 rounded-xl border border-zinc-800" role="tablist">
+          <button id="tab-quiz" onclick="switchTab('quiz')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-zinc-950 shadow">
+            クイズ
+          </button>
+          <button id="tab-manage" onclick="switchTab('manage')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100 flex items-center gap-1.5">
+            <span>問題管理</span>
+            <span id="nav-deck-count" class="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-zinc-800 text-zinc-300">0</span>
+          </button>
+        </nav>
+
+        <button onclick="openShareModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5 shrink-0" title="現在の問題集をURLで共有">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span class="hidden sm:inline">共有リンク</span>
         </button>
-        <button class="nav-tab" id="tab-manage" onclick="switchTab('manage')">
-          問題作成・管理
-          <span class="badge" id="nav-total-count">0</span>
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <main>
-    <!-- ==================== 1. QUIZ SECTION ==================== -->
-    <section id="section-quiz" class="view-section active">
-      <div class="quiz-toolbar">
-        <div class="mode-pills">
-          <button class="mode-pill active" id="mode-all" onclick="setQuizMode('all')">
-            全問出題
+  <!-- 共有URL読み込み時の通知バナー（ローカルデータを即座に上書きせず保護） -->
+  <div id="shared-deck-banner" class="hidden bg-cyan-950/70 border-b border-cyan-500/30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-cyan-500 text-zinc-950 shrink-0 mt-0.5 sm:mt-0">共有リンク</span>
+        <p id="shared-banner-text" class="text-sm text-cyan-100 font-medium">
+          共有された問題集を読み込みました（0問）
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="saveSharedDeckToLocal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+          自分の保存データに上書き保存
+        </button>
+        <button onclick="revertToLocalDeck()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+          自分の問題集に戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col">
+
+    <!-- ==================== 1. クイズ出題ビュー ==================== -->
+    <section id="view-quiz" class="flex-1 flex flex-col">
+      
+      <!-- モード選択＆スコアバー -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="mode-all" onclick="setQuizMode('all')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-cyan-500/15 border-cyan-500/50 text-cyan-300">
+            順番通り
           </button>
-          <button class="mode-pill" id="mode-shuffle" onclick="setQuizMode('shuffle')">
+          <button id="mode-shuffle" onclick="setQuizMode('shuffle')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200">
             ランダム出題
           </button>
-          <button class="mode-pill missed-pill" id="mode-missed" onclick="setQuizMode('missed')">
-            間違えた問題だけ
-            <span class="badge" id="missed-count-badge">0</span>
+          <button id="mode-missed" onclick="setQuizMode('missed')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5">
+            <span>間違えた問題だけ</span>
+            <span id="missed-badge" class="px-1.5 py-0.2 rounded-full text-[11px] font-mono bg-zinc-800 text-zinc-300">0</span>
           </button>
         </div>
 
-        <div class="stats-bar">
-          <span>進捗: <strong id="quiz-progress-text">0 / 0</strong></span>
-          <span>正解: <strong class="score-ok" id="quiz-correct-text">0</strong></span>
+        <div class="flex items-center gap-3 bg-zinc-900 border border-zinc-800 px-3.5 py-1.5 rounded-full text-xs sm:text-sm">
+          <span class="text-zinc-400">進捗 <strong id="quiz-progress-text" class="font-mono text-zinc-100">0 / 0</strong></span>
+          <span class="text-zinc-700">|</span>
+          <span class="text-zinc-400">正解 <strong id="quiz-correct-text" class="font-mono text-emerald-400">0</strong></span>
         </div>
       </div>
 
-      <div class="progress-track">
-        <div class="progress-fill" id="quiz-progress-bar"></div>
+      <!-- プログレスバー -->
+      <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden mb-6 border border-zinc-800/80">
+        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
       </div>
 
-      <!-- Active Quiz Card -->
-      <div class="card quiz-card" id="quiz-active-card">
-        <div class="question-meta" id="quiz-meta-label">QUESTION 1</div>
-        <div class="question-prompt" id="quiz-question-text">読み込み中...</div>
-
-        <div class="hint-area">
-          <span class="hint-chip" id="quiz-hint-text" style="display: none;"></span>
+      <!-- 出題カード -->
+      <div id="quiz-active-card" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 sm:p-10 shadow-xl flex-1 flex flex-col justify-between max-h-[560px]">
+        <div class="flex items-center justify-between text-xs text-zinc-500">
+          <span id="quiz-meta-label" class="font-mono font-bold tracking-wider text-cyan-400">QUESTION 1</span>
+          <span id="deck-source-tag" class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">ローカル保存データ</span>
         </div>
 
-        <div class="answer-box-wrap">
+        <!-- 問題文＆ヒント -->
+        <div class="my-auto py-6 text-center">
+          <h1 id="quiz-question-text" class="text-2xl sm:text-3xl font-bold text-zinc-100 leading-relaxed break-words">
+            読み込み中...
+          </h1>
+          <div class="min-h-[32px] mt-4 flex items-center justify-center">
+            <span id="quiz-hint-chip" class="hidden px-3 py-1 rounded-lg text-xs sm:text-sm font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+          </div>
+        </div>
+
+        <!-- 回答入力＆フィードバック -->
+        <div class="w-full max-w-xl mx-auto space-y-4">
+          <!-- 判定結果パネル -->
+          <div id="feedback-panel" class="hidden rounded-xl p-4 border transition-all">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span id="feedback-status" class="font-bold text-base"></span>
+              <span id="feedback-user-ans" class="text-xs text-zinc-400 truncate max-w-[60%]"></span>
+            </div>
+            <div id="feedback-primary-ans" class="text-sm sm:text-base font-bold text-zinc-100"></div>
+            <div id="feedback-alt-wrap" class="hidden mt-2.5 pt-2.5 border-t border-white/10 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400"></div>
+          </div>
+
+          <!-- 入力フォーム -->
           <input
             type="text"
             id="quiz-input"
@@ -882,347 +159,674 @@
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
+            class="w-full bg-zinc-950 border-2 border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-3.5 text-center text-lg sm:text-xl font-medium text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors"
           />
-        </div>
 
-        <div class="quiz-actions">
-          <button type="button" class="btn btn-secondary" id="btn-hint" onclick="revealHint()">
-            ヒント
-          </button>
-          <button type="button" class="btn btn-ghost" id="btn-skip" onclick="submitQuizAnswer(true)">
-            わからない
-          </button>
-          <button type="button" class="btn btn-primary" id="btn-quiz-submit" onclick="handleQuizPrimaryBtn()">
-            回答する
-          </button>
-        </div>
-
-        <!-- Feedback Panel -->
-        <div class="feedback-panel" id="feedback-panel">
-          <div class="feedback-header">
-            <span class="feedback-status" id="feedback-status-text">正解！</span>
-            <span class="feedback-user-ans" id="feedback-user-input"></span>
+          <!-- アクションボタン -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button type="button" id="btn-hint" onclick="revealHint()" class="px-4 py-3 rounded-xl text-sm font-semibold bg-zinc-800 hover:bg-zinc-750 text-zinc-300 border border-zinc-700 transition">
+              ヒント
+            </button>
+            <button type="button" id="btn-skip" onclick="submitQuizAnswer(true)" class="px-4 py-3 rounded-xl text-sm font-semibold bg-zinc-800/60 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition">
+              わからない
+            </button>
+            <button type="button" id="btn-quiz-primary" onclick="handleQuizPrimaryAction()" class="flex-1 min-w-[160px] px-6 py-3 rounded-xl text-sm sm:text-base font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 shadow-lg shadow-cyan-500/15 transition">
+              回答する
+            </button>
           </div>
-          <div class="primary-answer-row" id="feedback-primary-ans"></div>
-          <div class="alt-answers-row" id="feedback-alt-ans-wrap"></div>
-        </div>
 
-        <div class="kbd-hint">
-          <kbd>Enter</kbd> で回答判定 ／ 判定後にもう一度 <kbd>Enter</kbd> で次の問題へ
+          <p class="text-center text-xs text-zinc-500 pt-1">
+            <kbd class="px-1.5 py-0.5 bg-zinc-950 border border-zinc-800 rounded text-zinc-300 font-mono">Enter</kbd> で回答判定 ／ 判定後にもう一度 <kbd class="px-1.5 py-0.5 bg-zinc-950 border border-zinc-800 rounded text-zinc-300 font-mono">Enter</kbd> で次へ
+          </p>
         </div>
       </div>
 
-      <!-- Empty State in Quiz -->
-      <div class="card empty-state" id="quiz-empty-card" style="display: none;">
-        <p id="quiz-empty-msg" style="margin-bottom: 1rem;">出題できる問題がありません。</p>
-        <button class="btn btn-primary" onclick="switchTab('manage')">問題を作成する</button>
-      </div>
+      <!-- 完了サマリーカード -->
+      <div id="quiz-summary-card" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-8 sm:p-12 text-center shadow-xl my-auto">
+        <span class="text-xs font-mono font-bold tracking-widest text-cyan-400 uppercase">COMPLETED</span>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-2 mb-1">おつかれさまでした！</h2>
+        <p class="text-sm text-zinc-400 mb-8">今回のタイピング学習結果</p>
 
-      <!-- Result Summary Card -->
-      <div class="card summary-card" id="quiz-summary-card">
-        <div class="question-meta">RESULT</div>
-        <h2 style="font-size: 1.6rem; margin-bottom: 0.4rem;">おつかれさまでした！</h2>
-        <p style="color: var(--text-muted); font-size: 0.92rem;">今回の学習結果です</p>
-
-        <div class="summary-grid">
-          <div class="summary-stat">
-            <div class="summary-stat-label">出題数</div>
-            <div class="summary-stat-val" id="sum-total">0</div>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <span class="text-xs text-zinc-500 block mb-1">出題数</span>
+            <span id="sum-total" class="text-2xl font-mono font-bold text-zinc-100">0</span>
           </div>
-          <div class="summary-stat">
-            <div class="summary-stat-label">正解数</div>
-            <div class="summary-stat-val" style="color: var(--correct);" id="sum-correct">0</div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <span class="text-xs text-zinc-500 block mb-1">正解数</span>
+            <span id="sum-correct" class="text-2xl font-mono font-bold text-emerald-400">0</span>
           </div>
-          <div class="summary-stat">
-            <div class="summary-stat-label">正答率</div>
-            <div class="summary-stat-val" style="color: var(--accent);" id="sum-rate">0%</div>
+          <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-4">
+            <span class="text-xs text-zinc-500 block mb-1">正答率</span>
+            <span id="sum-rate" class="text-2xl font-mono font-bold text-cyan-400">0%</span>
           </div>
         </div>
 
-        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-warning-soft" id="btn-retry-missed" onclick="setQuizMode('missed')" style="display: none;">
-            間違えた問題だけ復習する (<span id="sum-missed-num">0</span>問)
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-retry-missed" onclick="setQuizMode('missed')" class="hidden w-full sm:w-auto px-5 py-3 rounded-xl text-sm font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+            間違えた問題だけ復習 (<span id="sum-missed-count">0</span>問)
           </button>
-          <button class="btn btn-primary" onclick="restartCurrentMode()">
+          <button onclick="restartQuizSession()" class="w-full sm:w-auto px-6 py-3 rounded-xl text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 transition">
             もう一度最初から解く
           </button>
         </div>
       </div>
+
+      <!-- 問題ゼロ時の表示 -->
+      <div id="quiz-empty-card" class="hidden bg-zinc-900 border border-zinc-800 rounded-2xl p-10 text-center my-auto">
+        <p class="text-zinc-400 mb-4">出題できる問題がありません。</p>
+        <button onclick="switchTab('manage')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 transition">
+          問題を作成する
+        </button>
+      </div>
     </section>
 
-    <!-- ==================== 2. MANAGE SECTION ==================== -->
-    <section id="section-manage" class="view-section">
-      <!-- Add / Edit Form Card -->
-      <div class="card" id="editor-card">
-        <div class="card-title">
-          <span id="editor-heading">新しい問題を作成</span>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-edit" onclick="resetEditorForm()" style="display: none;">
+    <!-- ==================== 2. 問題作成・管理ビュー ==================== -->
+    <section id="view-manage" class="hidden space-y-6">
+      
+      <!-- 共有ステータス＆クイック操作カード -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-base text-zinc-100 flex items-center gap-2">
+            <span>友達にこの問題集を共有する</span>
+          </h2>
+          <p class="text-xs text-zinc-400 mt-1">
+            現在の問題リストをURLに圧縮して埋め込みます。リンクを開くだけで相手も同じ問題に挑戦できます。
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="copyShareLinkDirect()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-md shadow-emerald-500/15 transition">
+            共有リンクをコピー
+          </button>
+          <button onclick="openJsonModal()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+            JSON入出力
+          </button>
+        </div>
+      </div>
+
+      <!-- 問題追加・編集フォーム -->
+      <div id="editor-card" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="editor-heading" class="text-base sm:text-lg font-bold text-zinc-100">新しい問題を作成</h2>
+          <button type="button" id="btn-cancel-edit" onclick="resetEditorForm()" class="hidden text-xs text-zinc-400 hover:text-zinc-100 px-2.5 py-1 rounded-lg bg-zinc-800">
             編集をキャンセル
           </button>
         </div>
 
-        <form id="question-form" onsubmit="saveQuestionFromForm(event)">
+        <form id="question-form" onsubmit="saveQuestionFromForm(event)" class="space-y-4">
           <input type="hidden" id="edit-question-id" value="" />
 
-          <div class="form-group">
-            <label for="input-question-text">問題文</label>
+          <div>
+            <label for="input-question-text" class="block text-xs font-semibold text-zinc-400 mb-1.5">問題文</label>
             <input
               type="text"
               id="input-question-text"
-              placeholder="例: りんご / 鎌倉幕府を開いた人物は？"
               required
+              placeholder="例: りんご / 鎌倉幕府を開いた人物は？"
+              class="w-full bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-2.5 text-sm sm:text-base text-zinc-100 placeholder-zinc-600 focus:outline-none"
             />
           </div>
 
-          <div class="form-group">
-            <label>答え（複数登録すると、どれを入力しても正解になります）</label>
-            <div class="answer-inputs-list" id="answer-inputs-container">
-              <!-- Dynamic answer rows injected here -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-zinc-400">答え（複数登録すると、どれを入力しても正解になります）</label>
             </div>
-            <div style="margin-top: 0.65rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="addAnswerInputRow('', true)">
+            <div id="answer-inputs-container" class="space-y-2">
+              <!-- JSで動的生成 -->
+            </div>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" onclick="addAnswerInputRow('', true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-750 text-cyan-300 border border-zinc-700 transition">
                 + 別解を追加
               </button>
-              <span class="helper-text" style="margin-top: 0;">※ 入力欄で「/」や「、」区切り（例: りんご / リンゴ / apple）で一括入力もできます</span>
+              <span class="text-[11px] text-zinc-500">※「りんご / リンゴ / apple」のように「/」や「、」区切りでも自動分割されます</span>
             </div>
           </div>
 
-          <div class="form-footer">
-            <span class="helper-text" style="margin-top: 0;">大文字・小文字や全角・半角の英数字は自動で同一視して判定します</span>
-            <button type="submit" class="btn btn-primary" id="btn-save-question">
+          <div class="pt-3 border-t border-zinc-800 flex items-center justify-between gap-3">
+            <span class="text-xs text-zinc-500">全角・半角、大文字・小文字は自動で同一視します</span>
+            <button type="submit" id="btn-save-question" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 transition">
               登録する
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Bulk Import / Export Card -->
-      <div class="card">
-        <div class="bulk-toggle-header" onclick="toggleBulkSection()">
-          <div class="card-title" style="margin-bottom: 0;">
-            <span>一括テキスト登録 / バックアップ出力</span>
-          </div>
-          <span style="font-size: 0.85rem; color: var(--accent); font-weight: 600;" id="bulk-toggle-label">開く ▼</span>
-        </div>
-
-        <div class="bulk-body" id="bulk-body">
-          <p class="helper-text" style="margin-bottom: 0.65rem;">
-            1行に1問ずつ <strong>「問題文 = 答え1 / 答え2 / 答え3」</strong> の形式で貼り付けて一括登録できます（区切りは <code>=</code> <code>:</code> <code>Tab</code> に対応）。
-          </p>
-          <textarea
-            id="bulk-textarea"
-            rows="5"
-            placeholder="例:&#10;りんご = りんご / リンゴ / apple&#10;走る = run / 走る / はしる&#10;江戸幕府初代将軍 = 徳川家康 / とくがわいえやす"
-          ></textarea>
-          <div style="margin-top: 0.75rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="exportQuestionsToTextarea()">
-              現在の全問題をテキスト出力
-            </button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="importBulkText()">
-              テキストから一括追加
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Registered Question List Card -->
-      <div class="card">
-        <div class="list-header">
-          <div class="card-title" style="margin-bottom: 0;">
-            <span>登録済みの問題一覧 (<span id="list-total-count">0</span>問)</span>
-          </div>
-          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+      <!-- 登録済み問題一覧 -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-bold text-base text-zinc-100">
+            登録済みの問題一覧 (<span id="list-total-count">0</span>問)
+          </h3>
+          <div class="flex items-center gap-2">
             <input
               type="text"
-              class="search-box"
               id="search-questions"
-              placeholder="問題・答えを検索..."
               oninput="renderQuestionList()"
+              placeholder="問題・答えを検索..."
+              class="bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none w-44 sm:w-56"
             />
-            <button type="button" class="btn btn-danger-soft btn-sm" id="btn-clear-samples" onclick="clearSampleQuestions()" style="display: none;">
-              サンプルを削除
+            <button type="button" onclick="clearAllQuestions()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 transition">
+              全削除
             </button>
           </div>
         </div>
 
-        <div class="question-items" id="question-list-container">
-          <!-- Question items rendered here -->
+        <div id="question-list-container" class="space-y-2.5">
+          <!-- JSで描画 -->
         </div>
       </div>
     </section>
+
   </main>
 
-  <!-- Toast Container -->
-  <div class="toast-container" id="toast-container"></div>
+  <!-- ==================== モーダル 1: 共有リンク詳細モーダル ==================== -->
+  <div id="share-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeShareModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-zinc-100">問題集をURLで共有</h3>
+        <button onclick="closeShareModal()" class="text-zinc-400 hover:text-zinc-100 text-xl leading-none px-2">&times;</button>
+      </div>
+
+      <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+        下のURLに現在の問題データ（<strong id="share-modal-count" class="text-zinc-200">0問</strong>）が圧縮して埋め込まれています。LINEやSNSでこのURLを送るだけで、相手も同じ問題集をプレイできます。
+      </p>
+
+      <div>
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-zinc-400 font-semibold">共有用URL</span>
+          <span id="share-url-length-badge" class="font-mono text-zinc-400">0 文字</span>
+        </div>
+        <textarea
+          id="share-url-output"
+          rows="3"
+          readonly
+          onclick="this.select()"
+          class="w-full bg-zinc-950 border border-zinc-700 rounded-xl p-3 text-xs font-mono text-cyan-300 focus:outline-none break-all"
+        ></textarea>
+      </div>
+
+      <!-- URL長すぎ警告（4000文字超え時） -->
+      <div id="share-url-warning" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+        <strong>注意:</strong> 問題数が多いためURLが4,000文字を超えています。一部のチャットアプリやブラウザではURLが途中で切れる場合があります。確実に渡したい場合は「JSON入出力」をご利用ください。
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeShareModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+          閉じる
+        </button>
+        <button onclick="copyShareUrlFromModal()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-zinc-950 transition">
+          URLをコピーする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル 2: JSON一括インポート・エクスポート ==================== -->
+  <div id="json-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeJsonModal()">
+    <div class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-zinc-100">JSONデータのバックアップ・復元</h3>
+        <button onclick="closeJsonModal()" class="text-zinc-400 hover:text-zinc-100 text-xl leading-none px-2">&times;</button>
+      </div>
+
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        問題数が多くてURLが長くなりすぎる場合や、PC・スマホ間でデータを移したい場合はこちらのJSONテキストをコピー＆ペーストしてください。
+      </p>
+
+      <textarea
+        id="json-modal-textarea"
+        rows="7"
+        placeholder='[{"q":"りんご","a":["りんご","リンゴ","apple"]}]'
+        class="w-full bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl p-3 text-xs font-mono text-zinc-200 focus:outline-none"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button onclick="copyJsonFromModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700">
+          JSONをコピー
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="importJsonFromModal(false)" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950">
+            追加インポート
+          </button>
+          <button onclick="importJsonFromModal(true)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30">
+            上書き復元
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    // =========================================================
-    // 1. Data & Persistence
-    // =========================================================
-    const STORAGE_KEY = 'multi_answer_typing_quiz_v1';
+    // =========================================================================
+    // 1. 状態管理 & 初期サンプルデータ
+    // =========================================================================
+    const STORAGE_KEY = 'typedeck_local_questions_v1';
 
-    const SAMPLE_QUESTIONS = [
+    const SAMPLE_DECK = [
       {
-        id: 'sample_1',
-        isSample: true,
-        question: 'りんご（日本語・英語どちらでも可）',
+        id: 's1',
+        question: 'りんご（日本語・英語どちらでも正解）',
         answers: ['りんご', 'リンゴ', 'apple']
       },
       {
-        id: 'sample_2',
-        isSample: true,
-        question: '1192年（または1185年）に鎌倉幕府を開いた人物は？',
+        id: 's2',
+        question: '鎌倉幕府を開いた人物は？',
         answers: ['源頼朝', 'みなもとのよりとも']
       },
       {
-        id: 'sample_3',
-        isSample: true,
+        id: 's3',
         question: 'significant の意味は？（代表的な訳を1つ）',
         answers: ['重要な', '意味のある', '重大な', '著しい']
       },
       {
-        id: 'sample_4',
-        isSample: true,
+        id: 's4',
         question: '「矛盾」の読み方は？',
         answers: ['むじゅん']
       }
     ];
 
-    let questions = [];
-    let missedIds = new Set(); // Tracks IDs of questions missed in session
+    let activeQuestions = [];      // 現在アプリ上で扱っている問題リスト
+    let isViewingSharedDeck = false; // URLハッシュから読み込んだ共有問題集を表示中かどうか
+    let missedIds = new Set();     // 間違えた問題ID
 
-    // Quiz session state
     let quizState = {
-      mode: 'all',        // 'all' | 'shuffle' | 'missed'
-      queue: [],          // Array of question objects
+      mode: 'all', // 'all' | 'shuffle' | 'missed'
+      queue: [],
       currentIndex: 0,
       correctCount: 0,
-      answered: false,
-      hintShown: false
+      answered: false
     };
 
-    // Undo buffer for deleted items
-    let lastDeletedBackup = null;
+    // =========================================================================
+    // 2. URL圧縮・展開ユーティリティ (LZ-String + UTF-8 Base64フォールバック)
+    // =========================================================================
+    function encodeDeckToHash(deckArray) {
+      // URLサイズを最小化するため短いキー名 { q, a } に変換
+      const compact = deckArray.map(item => ({
+        q: item.question,
+        a: item.answers
+      }));
+      const jsonStr = JSON.stringify(compact);
 
-    function loadQuestions() {
+      // LZStringが読み込まれていれば高圧縮な compressToEncodedURIComponent を使用
+      if (window.LZString && typeof window.LZString.compressToEncodedURIComponent === 'function') {
+        return 'lz:' + window.LZString.compressToEncodedURIComponent(jsonStr);
+      }
+
+      // オフライン等でCDNが使えない場合のUTF-8安全 Base64URL フォールバック
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        binary += String.fromCharCode(utf8Bytes[i]);
+      }
+      const base64url = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'b64:' + base64url;
+    }
+
+    function decodeDeckFromHash(encodedPayload) {
+      if (!encodedPayload) return null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw !== null) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            questions = parsed;
-            return;
+        let jsonStr = '';
+
+        if (encodedPayload.startsWith('lz:')) {
+          const raw = encodedPayload.slice(3);
+          if (!window.LZString) throw new Error('LZString library unavailable');
+          jsonStr = window.LZString.decompressFromEncodedURIComponent(raw);
+        } else if (encodedPayload.startsWith('b64:')) {
+          let b64 = encodedPayload.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const binary = atob(b64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          jsonStr = new TextDecoder().decode(bytes);
+        } else {
+          // プレフィックス無し旧形式互換
+          if (window.LZString) {
+            jsonStr = window.LZString.decompressFromEncodedURIComponent(encodedPayload);
           }
         }
-      } catch (e) {
-        console.error('Failed to load from localStorage:', e);
+
+        if (!jsonStr) return null;
+        const parsed = JSON.parse(jsonStr);
+        if (!Array.isArray(parsed)) return null;
+
+        return parsed
+          .filter(item => item && typeof item.q === 'string' && Array.isArray(item.a) && item.a.length > 0)
+          .map((item, idx) => ({
+            id: 'shared_' + Date.now() + '_' + idx,
+            question: item.q.trim(),
+            answers: item.a.map(s => String(s).trim()).filter(Boolean)
+          }))
+          .filter(item => item.question && item.answers.length > 0);
+      } catch (err) {
+        console.error('URLデコードエラー:', err);
+        return null;
       }
-      // First visit: populate samples
-      questions = JSON.parse(JSON.stringify(SAMPLE_QUESTIONS));
-      saveQuestions();
     }
 
-    function saveQuestions() {
+    function buildShareUrl() {
+      const encoded = encodeDeckToHash(activeQuestions);
+      const baseUrl = window.location.href.split('#')[0];
+      return `${baseUrl}#deck=${encoded}`;
+    }
+
+    // =========================================================================
+    // 3. ローカルストレージ & 初期ロード処理
+    // =========================================================================
+    function getLocalSavedDeck() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
       } catch (e) {
-        console.error('Failed to save to localStorage:', e);
+        console.error('localStorage読み込みエラー:', e);
       }
-      updateCountsUI();
+      return JSON.parse(JSON.stringify(SAMPLE_DECK));
     }
 
-    function updateCountsUI() {
-      document.getElementById('nav-total-count').textContent = questions.length;
-      document.getElementById('list-total-count').textContent = questions.length;
+    function persistActiveDeckToLocal() {
+      // 共有デッキ閲覧中は自動でローカルを上書きしない
+      if (isViewingSharedDeck) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(activeQuestions));
+      } catch (e) {
+        console.error('localStorage保存エラー:', e);
+      }
+    }
 
-      // Clean up missedIds if a question was deleted
-      const validIds = new Set(questions.map(q => q.id));
+    function initApp() {
+      const hash = window.location.hash || '';
+      const deckMatch = hash.match(/#deck=([^&]+)/);
+
+      if (deckMatch && deckMatch[1]) {
+        const decodedDeck = decodeDeckFromHash(deckMatch[1]);
+        if (decodedDeck && decodedDeck.length > 0) {
+          activeQuestions = decodedDeck;
+          isViewingSharedDeck = true;
+          showSharedDeckBanner(decodedDeck.length);
+        } else {
+          showToast('共有リンクの読み込みに失敗しました。ローカルデータを表示します。');
+          activeQuestions = getLocalSavedDeck();
+          isViewingSharedDeck = false;
+        }
+      } else {
+        activeQuestions = getLocalSavedDeck();
+        isViewingSharedDeck = false;
+      }
+
+      updateDeckMetadataUI();
+      initEditorAnswerRows(['']);
+      renderQuestionList();
+      startQuizSession('all');
+    }
+
+    function showSharedDeckBanner(count) {
+      const banner = document.getElementById('shared-deck-banner');
+      document.getElementById('shared-banner-text').textContent = `共有された問題集を読み込みました（${count}問）`;
+      banner.classList.remove('hidden');
+      document.getElementById('deck-source-tag').textContent = '共有リンクの問題集';
+      document.getElementById('deck-source-tag').className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30';
+    }
+
+    function hideSharedDeckBanner() {
+      document.getElementById('shared-deck-banner').classList.add('hidden');
+      document.getElementById('deck-source-tag').textContent = 'ローカル保存データ';
+      document.getElementById('deck-source-tag').className = 'px-2 py-0.5 rounded bg-zinc-800 text-zinc-400';
+    }
+
+    function saveSharedDeckToLocal() {
+      isViewingSharedDeck = false;
+      persistActiveDeckToLocal();
+      hideSharedDeckBanner();
+      // URLのハッシュをクリアして通常状態へ
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      showToast('自分の保存データに上書き保存しました！');
+    }
+
+    function revertToLocalDeck() {
+      isViewingSharedDeck = false;
+      activeQuestions = getLocalSavedDeck();
+      missedIds.clear();
+      hideSharedDeckBanner();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      updateDeckMetadataUI();
+      renderQuestionList();
+      startQuizSession('all');
+      showToast('自分の保存していた問題集に戻りました');
+    }
+
+    function updateDeckMetadataUI() {
+      document.getElementById('nav-deck-count').textContent = activeQuestions.length;
+      document.getElementById('list-total-count').textContent = activeQuestions.length;
+
+      const validIds = new Set(activeQuestions.map(q => q.id));
       for (const id of Array.from(missedIds)) {
         if (!validIds.has(id)) missedIds.delete(id);
       }
-      document.getElementById('missed-count-badge').textContent = missedIds.size;
-
-      // Show "Clear Samples" button if any sample exists
-      const hasSamples = questions.some(q => q.isSample);
-      document.getElementById('btn-clear-samples').style.display = hasSamples ? 'inline-flex' : 'none';
+      document.getElementById('missed-badge').textContent = missedIds.size;
     }
 
-    // =========================================================
-    // 2. Answer Normalization & Matching Logic
-    // =========================================================
-    function normalizeText(str) {
-      if (!str) return '';
-      return str
-        .trim()
-        // Full-width alphanumeric & symbols to half-width
-        .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-        // Full-width space to half-width space & collapse multiple spaces
-        .replace(/\u3000/g, ' ')
-        .replace(/\s+/g, ' ')
-        .toLowerCase();
+    // =========================================================================
+    // 4. 共有モーダル & クリップボードコピー
+    // =========================================================================
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      let success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch (e) {
+        success = false;
+      }
+      document.body.removeChild(temp);
+      return success;
     }
 
-    // =========================================================
-    // 3. Navigation & Tabs
-    // =========================================================
-    function switchTab(tabName) {
-      document.getElementById('tab-quiz').classList.toggle('active', tabName === 'quiz');
-      document.getElementById('tab-manage').classList.toggle('active', tabName === 'manage');
-
-      document.getElementById('section-quiz').classList.toggle('active', tabName === 'quiz');
-      document.getElementById('section-manage').classList.toggle('active', tabName === 'manage');
-
-      if (tabName === 'quiz') {
-        // Refresh quiz queue if needed or focus input
-        if (quizState.queue.length === 0 && questions.length > 0) {
-          startQuizSession(quizState.mode);
+    function copyShareLinkDirect() {
+      if (activeQuestions.length === 0) {
+        showToast('共有する問題が1問もありません');
+        return;
+      }
+      const url = buildShareUrl();
+      if (copyTextToClipboard(url)) {
+        if (url.length > 4000) {
+          showToast(`共有URLをコピーしました（${url.length}文字：長めのためJSON共有も推奨）`);
         } else {
-          const input = document.getElementById('quiz-input');
-          if (!quizState.answered && input) input.focus();
+          showToast(`共有リンクをコピーしました！（${activeQuestions.length}問）`);
+        }
+      } else {
+        openShareModal();
+      }
+    }
+
+    function openShareModal() {
+      if (activeQuestions.length === 0) {
+        showToast('共有する問題が1問もありません');
+        return;
+      }
+      const url = buildShareUrl();
+      document.getElementById('share-modal-count').textContent = `${activeQuestions.length}問`;
+      document.getElementById('share-url-output').value = url;
+
+      const lenBadge = document.getElementById('share-url-length-badge');
+      const warnBox = document.getElementById('share-url-warning');
+      lenBadge.textContent = `${url.length.toLocaleString()} 文字`;
+
+      if (url.length > 4000) {
+        lenBadge.className = 'font-mono text-amber-400 font-bold';
+        warnBox.classList.remove('hidden');
+      } else {
+        lenBadge.className = 'font-mono text-emerald-400';
+        warnBox.classList.add('hidden');
+      }
+
+      document.getElementById('share-modal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+    }
+
+    function copyShareUrlFromModal() {
+      const url = document.getElementById('share-url-output').value;
+      if (copyTextToClipboard(url)) {
+        showToast('共有URLをクリップボードにコピーしました！');
+        closeShareModal();
+      }
+    }
+
+    // =========================================================================
+    // 5. JSON一括インポート・エクスポートモーダル
+    // =========================================================================
+    function openJsonModal() {
+      const exportObj = activeQuestions.map(item => ({
+        q: item.question,
+        a: item.answers
+      }));
+      document.getElementById('json-modal-textarea').value = JSON.stringify(exportObj, null, 2);
+      document.getElementById('json-modal').classList.remove('hidden');
+    }
+
+    function closeJsonModal() {
+      document.getElementById('json-modal').classList.add('hidden');
+    }
+
+    function copyJsonFromModal() {
+      const txt = document.getElementById('json-modal-textarea').value;
+      if (copyTextToClipboard(txt)) {
+        showToast('JSONテキストをコピーしました！');
+      }
+    }
+
+    function importJsonFromModal(overwrite = false) {
+      const raw = document.getElementById('json-modal-textarea').value.trim();
+      if (!raw) return;
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('配列形式ではありません');
+
+        const imported = parsed
+          .map((item, idx) => {
+            const q = item.q || item.question;
+            const a = item.a || item.answers;
+            if (typeof q !== 'string' || !Array.isArray(a)) return null;
+            const cleanA = a.map(s => String(s).trim()).filter(Boolean);
+            if (!q.trim() || cleanA.length === 0) return null;
+            return {
+              id: 'json_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+              question: q.trim(),
+              answers: cleanA
+            };
+          })
+          .filter(Boolean);
+
+        if (imported.length === 0) {
+          showToast('有効な問題データが見つかりませんでした');
+          return;
+        }
+
+        if (overwrite) {
+          activeQuestions = imported;
+        } else {
+          activeQuestions = [...imported, ...activeQuestions];
+        }
+
+        persistActiveDeckToLocal();
+        updateDeckMetadataUI();
+        renderQuestionList();
+        quizState.queue = [];
+        closeJsonModal();
+        showToast(`${imported.length}問を${overwrite ? '上書き復元' : '追加インポート'}しました！`);
+      } catch (e) {
+        showToast('JSONの形式が正しくありません。括弧やカンマを確認してください。');
+      }
+    }
+
+    // =========================================================================
+    // 6. タブ切り替え
+    // =========================================================================
+    function switchTab(tab) {
+      const isQuiz = tab === 'quiz';
+      document.getElementById('view-quiz').classList.toggle('hidden', !isQuiz);
+      document.getElementById('view-manage').classList.toggle('hidden', isQuiz);
+
+      document.getElementById('tab-quiz').className = isQuiz
+        ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-zinc-950 shadow'
+        : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100';
+
+      document.getElementById('tab-manage').className = !isQuiz
+        ? 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-cyan-500 text-zinc-950 shadow flex items-center gap-1.5'
+        : 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-zinc-400 hover:text-zinc-100 flex items-center gap-1.5';
+
+      if (isQuiz) {
+        if (quizState.queue.length === 0 && activeQuestions.length > 0) {
+          startQuizSession(quizState.mode);
+        } else if (!quizState.answered) {
+          setTimeout(() => document.getElementById('quiz-input').focus(), 40);
         }
       } else {
         renderQuestionList();
       }
     }
 
-    // =========================================================
-    // 4. Quiz Mode Engine
-    // =========================================================
+    // =========================================================================
+    // 7. クイズ出題・判定ロジック
+    // =========================================================================
+    function normalizeText(str) {
+      if (!str) return '';
+      return str
+        .trim()
+        .replace(/[！-～]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .replace(/\u3000/g, ' ')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
     function setQuizMode(mode) {
       if (mode === 'missed' && missedIds.size === 0) {
-        showToast('現在、間違えた問題はありません。');
+        showToast('現在、間違えた問題はありません');
         return;
       }
       quizState.mode = mode;
 
-      document.getElementById('mode-all').classList.toggle('active', mode === 'all');
-      document.getElementById('mode-shuffle').classList.toggle('active', mode === 'shuffle');
-      document.getElementById('mode-missed').classList.toggle('active', mode === 'missed');
+      const activeClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-cyan-500/15 border-cyan-500/50 text-cyan-300';
+      const inactiveClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200';
+      const missedActiveClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-amber-500/15 border-amber-500/50 text-amber-300 flex items-center gap-1.5';
+      const missedInactiveClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold border transition bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5';
+
+      document.getElementById('mode-all').className = mode === 'all' ? activeClass : inactiveClass;
+      document.getElementById('mode-shuffle').className = mode === 'shuffle' ? activeClass : inactiveClass;
+      document.getElementById('mode-missed').className = mode === 'missed' ? missedActiveClass : missedInactiveClass;
 
       startQuizSession(mode);
     }
 
-    function restartCurrentMode() {
+    function restartQuizSession() {
       startQuizSession(quizState.mode);
     }
 
     function startQuizSession(mode) {
       let pool = [];
       if (mode === 'missed') {
-        pool = questions.filter(q => missedIds.has(q.id));
+        pool = activeQuestions.filter(q => missedIds.has(q.id));
         if (pool.length === 0) {
-          // Fallback to 'all' if no missed questions remain
           quizState.mode = 'all';
-          document.getElementById('mode-all').classList.add('active');
-          document.getElementById('mode-missed').classList.remove('active');
-          pool = [...questions];
+          pool = [...activeQuestions];
         }
       } else {
-        pool = [...questions];
+        pool = [...activeQuestions];
       }
 
       if (mode === 'shuffle' || mode === 'missed') {
-        // Fisher-Yates shuffle
         for (let i = pool.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -1233,19 +837,18 @@
       quizState.currentIndex = 0;
       quizState.correctCount = 0;
       quizState.answered = false;
-      quizState.hintShown = false;
 
-      document.getElementById('quiz-summary-card').classList.remove('show');
+      document.getElementById('quiz-summary-card').classList.add('hidden');
 
       if (pool.length === 0) {
-        document.getElementById('quiz-active-card').style.display = 'none';
-        document.getElementById('quiz-empty-card').style.display = 'block';
+        document.getElementById('quiz-active-card').classList.add('hidden');
+        document.getElementById('quiz-empty-card').classList.remove('hidden');
         updateQuizProgressUI();
         return;
       }
 
-      document.getElementById('quiz-empty-card').style.display = 'none';
-      document.getElementById('quiz-active-card').style.display = 'block';
+      document.getElementById('quiz-empty-card').classList.add('hidden');
+      document.getElementById('quiz-active-card').classList.remove('hidden');
       renderCurrentQuestion();
     }
 
@@ -1258,33 +861,27 @@
 
       const current = quizState.queue[quizState.currentIndex];
       quizState.answered = false;
-      quizState.hintShown = false;
 
       document.getElementById('quiz-meta-label').textContent = `QUESTION ${quizState.currentIndex + 1} / ${total}`;
       document.getElementById('quiz-question-text').textContent = current.question;
 
-      // Reset hint
-      const hintEl = document.getElementById('quiz-hint-text');
-      hintEl.style.display = 'none';
-      hintEl.textContent = '';
+      const hintChip = document.getElementById('quiz-hint-chip');
+      hintChip.classList.add('hidden');
+      hintChip.textContent = '';
 
-      // Reset input
       const inputEl = document.getElementById('quiz-input');
       inputEl.value = '';
       inputEl.disabled = false;
-      inputEl.className = '';
+      inputEl.className = 'w-full bg-zinc-950 border-2 border-zinc-700 focus:border-cyan-400 rounded-xl px-4 py-3.5 text-center text-lg sm:text-xl font-medium text-zinc-100 placeholder-zinc-600 focus:outline-none transition-colors';
       inputEl.focus();
 
-      // Reset buttons
-      const submitBtn = document.getElementById('btn-quiz-submit');
-      submitBtn.textContent = '回答する';
-      submitBtn.className = 'btn btn-primary';
-      document.getElementById('btn-hint').style.display = 'inline-flex';
-      document.getElementById('btn-skip').style.display = 'inline-flex';
+      document.getElementById('feedback-panel').classList.add('hidden');
+      document.getElementById('btn-hint').classList.remove('hidden');
+      document.getElementById('btn-skip').classList.remove('hidden');
 
-      // Hide feedback
-      const fbPanel = document.getElementById('feedback-panel');
-      fbPanel.className = 'feedback-panel';
+      const primaryBtn = document.getElementById('btn-quiz-primary');
+      primaryBtn.textContent = '回答する';
+      primaryBtn.className = 'flex-1 min-w-[160px] px-6 py-3 rounded-xl text-sm sm:text-base font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 shadow-lg shadow-cyan-500/15 transition';
 
       updateQuizProgressUI();
     }
@@ -1294,7 +891,6 @@
       const done = quizState.answered ? quizState.currentIndex + 1 : quizState.currentIndex;
       document.getElementById('quiz-progress-text').textContent = `${Math.min(done, total)} / ${total}`;
       document.getElementById('quiz-correct-text').textContent = quizState.correctCount;
-
       const pct = total > 0 ? (done / total) * 100 : 0;
       document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
     }
@@ -1303,21 +899,21 @@
       if (quizState.answered || quizState.queue.length === 0) return;
       const current = quizState.queue[quizState.currentIndex];
       const primary = current.answers[0] || '';
-      const firstChar = Array.from(primary)[0] || '';
-      const len = Array.from(primary).length;
+      const chars = Array.from(primary);
+      const firstChar = chars[0] || '';
 
-      const hintEl = document.getElementById('quiz-hint-text');
-      hintEl.textContent = `ヒント: 最初の文字は「${firstChar}」（全${len}文字）`;
-      hintEl.style.display = 'inline-block';
-      quizState.hintShown = true;
+      const hintChip = document.getElementById('quiz-hint-chip');
+      hintChip.textContent = `ヒント: 頭文字は「${firstChar}」（全${chars.length}文字）`;
+      hintChip.classList.remove('hidden');
       document.getElementById('quiz-input').focus();
     }
 
-    function handleQuizPrimaryBtn() {
+    function handleQuizPrimaryAction() {
       if (!quizState.answered) {
         submitQuizAnswer(false);
       } else {
-        goToNextQuestion();
+        quizState.currentIndex++;
+        renderCurrentQuestion();
       }
     }
 
@@ -1325,20 +921,18 @@
       if (quizState.answered || quizState.queue.length === 0) return;
 
       const inputEl = document.getElementById('quiz-input');
-      const rawUserVal = inputEl.value;
-      const normUserVal = normalizeText(rawUserVal);
+      const rawUser = inputEl.value;
+      const normUser = normalizeText(rawUser);
 
-      // Ignore empty Enter unless skipped
-      if (!isSkipped && normUserVal === '') {
+      if (!isSkipped && normUser === '') {
         inputEl.focus();
         return;
       }
 
       const current = quizState.queue[quizState.currentIndex];
       let matchedIndex = -1;
-
       if (!isSkipped) {
-        matchedIndex = current.answers.findIndex(ans => normalizeText(ans) === normUserVal);
+        matchedIndex = current.answers.findIndex(ans => normalizeText(ans) === normUser);
       }
 
       const isCorrect = matchedIndex !== -1;
@@ -1348,61 +942,58 @@
       if (isCorrect) {
         quizState.correctCount++;
         missedIds.delete(current.id);
-        inputEl.classList.add('state-correct');
+        inputEl.className = 'w-full bg-emerald-950/30 border-2 border-emerald-400 rounded-xl px-4 py-3.5 text-center text-lg sm:text-xl font-bold text-emerald-300 focus:outline-none';
       } else {
         missedIds.add(current.id);
-        inputEl.classList.add('state-incorrect');
+        inputEl.className = 'w-full bg-rose-950/30 border-2 border-rose-400 rounded-xl px-4 py-3.5 text-center text-lg sm:text-xl font-bold text-rose-300 focus:outline-none';
       }
-      updateCountsUI();
+      updateDeckMetadataUI();
 
-      // Render Feedback Panel
+      // フィードバック表示
       const fbPanel = document.getElementById('feedback-panel');
-      fbPanel.className = `feedback-panel show ${isCorrect ? 'is-correct' : 'is-incorrect'}`;
+      fbPanel.classList.remove('hidden');
+      fbPanel.className = isCorrect
+        ? 'rounded-xl p-4 border bg-emerald-950/30 border-emerald-500/40 transition-all'
+        : 'rounded-xl p-4 border bg-rose-950/30 border-rose-500/40 transition-all';
 
-      document.getElementById('feedback-status-text').textContent = isCorrect
-        ? '正解！'
-        : (isSkipped ? 'スキップしました' : '不正解...');
+      const statusEl = document.getElementById('feedback-status');
+      statusEl.textContent = isCorrect ? '正解！' : (isSkipped ? 'パスしました' : '不正解...');
+      statusEl.className = isCorrect ? 'font-bold text-base text-emerald-400' : 'font-bold text-base text-rose-400';
 
-      document.getElementById('feedback-user-input').textContent = isSkipped
-        ? ''
-        : `あなたの回答: ${rawUserVal.trim()}`;
-
+      document.getElementById('feedback-user-ans').textContent = isSkipped ? '' : `あなたの回答: ${rawUser.trim()}`;
       document.getElementById('feedback-primary-ans').textContent = `答え: ${current.answers[0]}`;
 
-      const altWrap = document.getElementById('feedback-alt-ans-wrap');
+      const altWrap = document.getElementById('feedback-alt-wrap');
       if (current.answers.length > 1) {
-        altWrap.style.display = 'flex';
-        altWrap.innerHTML = '<span>別解も含めた正解一覧:</span>';
+        altWrap.classList.remove('hidden');
+        altWrap.innerHTML = '<span>別解一覧:</span>';
         current.answers.forEach((ans, idx) => {
-          const span = document.createElement('span');
-          span.className = 'answer-tag' + (idx === matchedIndex ? ' matched' : '');
-          span.textContent = ans;
-          altWrap.appendChild(span);
+          const badge = document.createElement('span');
+          badge.className = idx === matchedIndex
+            ? 'px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-semibold'
+            : 'px-2 py-0.5 rounded bg-zinc-950 border border-zinc-700 text-zinc-200';
+          badge.textContent = ans;
+          altWrap.appendChild(badge);
         });
       } else {
-        altWrap.style.display = 'none';
+        altWrap.classList.add('hidden');
       }
 
-      // Switch button to Next
-      const submitBtn = document.getElementById('btn-quiz-submit');
+      document.getElementById('btn-hint').classList.add('hidden');
+      document.getElementById('btn-skip').classList.add('hidden');
+
+      const primaryBtn = document.getElementById('btn-quiz-primary');
       const isLast = quizState.currentIndex + 1 >= quizState.queue.length;
-      submitBtn.textContent = isLast ? '結果を見る' : '次の問題へ';
-      submitBtn.className = 'btn btn-next-state';
-      document.getElementById('btn-hint').style.display = 'none';
-      document.getElementById('btn-skip').style.display = 'none';
+      primaryBtn.textContent = isLast ? '結果を見る' : '次の問題へ';
+      primaryBtn.className = 'flex-1 min-w-[160px] px-6 py-3 rounded-xl text-sm sm:text-base font-bold bg-zinc-100 hover:bg-white text-zinc-950 shadow-lg transition';
 
       updateQuizProgressUI();
     }
 
-    function goToNextQuestion() {
-      quizState.currentIndex++;
-      renderCurrentQuestion();
-    }
-
     function showQuizSummary() {
-      document.getElementById('quiz-active-card').style.display = 'none';
+      document.getElementById('quiz-active-card').classList.add('hidden');
       const summaryCard = document.getElementById('quiz-summary-card');
-      summaryCard.classList.add('show');
+      summaryCard.classList.remove('hidden');
 
       const total = quizState.queue.length;
       const correct = quizState.correctCount;
@@ -1412,56 +1003,57 @@
       document.getElementById('sum-correct').textContent = correct;
       document.getElementById('sum-rate').textContent = `${rate}%`;
 
-      const retryMissedBtn = document.getElementById('btn-retry-missed');
+      const retryBtn = document.getElementById('btn-retry-missed');
       if (missedIds.size > 0) {
-        retryMissedBtn.style.display = 'inline-flex';
-        document.getElementById('sum-missed-num').textContent = missedIds.size;
+        retryBtn.classList.remove('hidden');
+        document.getElementById('sum-missed-count').textContent = missedIds.size;
       } else {
-        retryMissedBtn.style.display = 'none';
+        retryBtn.classList.add('hidden');
       }
     }
 
-    // Global Enter key handler during Quiz mode (so Enter works even when input is disabled after answering)
+    // グローバルEnterキー制御（IME変換中は無視）
     document.addEventListener('keydown', (e) => {
-      if (e.isComposing || e.keyCode === 229) return; // Crucial for Japanese IME!
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key !== 'Enter') return;
 
-      const quizSectionActive = document.getElementById('section-quiz').classList.contains('active');
-      if (!quizSectionActive) return;
+      // モーダルが開いている時は無視
+      if (!document.getElementById('share-modal').classList.contains('hidden')) return;
+      if (!document.getElementById('json-modal').classList.contains('hidden')) return;
 
-      const activeCardVisible = document.getElementById('quiz-active-card').style.display !== 'none';
-      if (!activeCardVisible) return;
+      const isQuizVisible = !document.getElementById('view-quiz').classList.contains('hidden');
+      const isCardVisible = !document.getElementById('quiz-active-card').classList.contains('hidden');
+      if (!isQuizVisible || !isCardVisible) return;
 
       e.preventDefault();
-      handleQuizPrimaryBtn();
+      handleQuizPrimaryAction();
     });
 
-    // =========================================================
-    // 5. Question Editor & Management
-    // =========================================================
+    // =========================================================================
+    // 8. 問題作成・編集・削除ロジック
+    // =========================================================================
     function initEditorAnswerRows(answers = ['']) {
       const container = document.getElementById('answer-inputs-container');
       container.innerHTML = '';
       const list = answers.length > 0 ? answers : [''];
-      list.forEach(ans => addAnswerInputRow(ans, false));
+      list.forEach(val => addAnswerInputRow(val, false));
       refreshAnswerRowLabels();
     }
 
     function addAnswerInputRow(value = '', shouldFocus = true) {
       const container = document.getElementById('answer-inputs-container');
       const row = document.createElement('div');
-      row.className = 'answer-input-row';
+      row.className = 'flex items-center gap-2';
 
       const badge = document.createElement('span');
-      badge.className = 'answer-index-badge';
+      badge.className = 'ans-row-badge text-[11px] font-bold px-2.5 py-2 rounded-lg border text-center min-w-[60px] shrink-0';
 
       const input = document.createElement('input');
       input.type = 'text';
-      input.className = 'answer-field-input';
+      input.className = 'answer-field-input flex-1 bg-zinc-950 border border-zinc-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none';
       input.value = value;
       input.placeholder = container.children.length === 0 ? '例: りんご' : '例: リンゴ / apple';
 
-      // Pressing Enter inside an answer box adds a new answer row if not empty
       input.addEventListener('keydown', (e) => {
         if (e.isComposing || e.keyCode === 229) return;
         if (e.key === 'Enter') {
@@ -1474,9 +1066,8 @@
 
       const removeBtn = document.createElement('button');
       removeBtn.type = 'button';
-      removeBtn.className = 'btn-remove-ans';
+      removeBtn.className = 'ans-row-remove w-9 h-9 rounded-xl border border-zinc-700 text-zinc-400 hover:text-rose-400 hover:border-rose-500/40 hover:bg-rose-500/10 flex items-center justify-center shrink-0 transition';
       removeBtn.innerHTML = '&times;';
-      removeBtn.title = 'この答えを削除';
       removeBtn.onclick = () => {
         if (container.children.length > 1) {
           row.remove();
@@ -1497,25 +1088,28 @@
       const container = document.getElementById('answer-inputs-container');
       const rows = Array.from(container.children);
       rows.forEach((row, idx) => {
-        const badge = row.querySelector('.answer-index-badge');
-        badge.textContent = idx === 0 ? 'メイン' : `別解 ${idx}`;
-        const removeBtn = row.querySelector('.btn-remove-ans');
+        const badge = row.querySelector('.ans-row-badge');
+        const removeBtn = row.querySelector('.ans-row-remove');
+        if (idx === 0) {
+          badge.textContent = 'メイン';
+          badge.className = 'ans-row-badge text-[11px] font-bold px-2.5 py-2 rounded-lg border border-cyan-500/35 bg-cyan-500/15 text-cyan-300 text-center min-w-[60px] shrink-0';
+        } else {
+          badge.textContent = `別解 ${idx}`;
+          badge.className = 'ans-row-badge text-[11px] font-bold px-2.5 py-2 rounded-lg border border-zinc-700 bg-zinc-950 text-zinc-400 text-center min-w-[60px] shrink-0';
+        }
         removeBtn.style.visibility = rows.length > 1 ? 'visible' : 'hidden';
       });
     }
 
     function parseSplitAnswers(rawList) {
-      // Splits entries by '/' or '／' or '、' while preserving distinct values
       const result = [];
-      const seenNorm = new Set();
-
+      const seen = new Set();
       rawList.forEach(item => {
-        const parts = item.split(/[\/／、]/);
-        parts.forEach(p => {
-          const trimmed = p.trim();
+        item.split(/[\/／、]/).forEach(part => {
+          const trimmed = part.trim();
           const norm = normalizeText(trimmed);
-          if (trimmed && !seenNorm.has(norm)) {
-            seenNorm.add(norm);
+          if (trimmed && !seen.has(norm)) {
+            seen.add(norm);
             result.push(trimmed);
           }
         });
@@ -1527,52 +1121,40 @@
       e.preventDefault();
       const editId = document.getElementById('edit-question-id').value;
       const qText = document.getElementById('input-question-text').value.trim();
-
       const rawAnswers = Array.from(document.querySelectorAll('.answer-field-input'))
-        .map(inp => inp.value.trim())
+        .map(el => el.value.trim())
         .filter(Boolean);
 
       const cleanAnswers = parseSplitAnswers(rawAnswers);
-
-      if (!qText) {
-        showToast('問題文を入力してください。');
-        return;
-      }
-      if (cleanAnswers.length === 0) {
-        showToast('少なくとも1つの答えを入力してください。');
+      if (!qText || cleanAnswers.length === 0) {
+        showToast('問題文と答えを1つ以上入力してください');
         return;
       }
 
       if (editId) {
-        const idx = questions.findIndex(q => q.id === editId);
+        const idx = activeQuestions.findIndex(q => q.id === editId);
         if (idx !== -1) {
-          questions[idx] = {
-            ...questions[idx],
-            isSample: false,
-            question: qText,
-            answers: cleanAnswers
-          };
-          showToast('問題を更新しました！');
+          activeQuestions[idx] = { id: editId, question: qText, answers: cleanAnswers };
+          showToast('問題を更新しました');
         }
       } else {
-        questions.unshift({
+        activeQuestions.unshift({
           id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          isSample: false,
           question: qText,
           answers: cleanAnswers
         });
         showToast(`問題を登録しました（正解パターン: ${cleanAnswers.length}個）`);
       }
 
-      saveQuestions();
+      persistActiveDeckToLocal();
+      updateDeckMetadataUI();
       resetEditorForm();
       renderQuestionList();
-      // Reset quiz queue so newly added questions appear immediately when switching back
       quizState.queue = [];
     }
 
     function startEditQuestion(id) {
-      const target = questions.find(q => q.id === id);
+      const target = activeQuestions.find(q => q.id === id);
       if (!target) return;
 
       document.getElementById('edit-question-id').value = target.id;
@@ -1581,7 +1163,7 @@
 
       document.getElementById('editor-heading').textContent = '問題を編集中';
       document.getElementById('btn-save-question').textContent = '更新する';
-      document.getElementById('btn-cancel-edit').style.display = 'inline-flex';
+      document.getElementById('btn-cancel-edit').classList.remove('hidden');
 
       document.getElementById('editor-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
       document.getElementById('input-question-text').focus();
@@ -1594,18 +1176,18 @@
 
       document.getElementById('editor-heading').textContent = '新しい問題を作成';
       document.getElementById('btn-save-question').textContent = '登録する';
-      document.getElementById('btn-cancel-edit').style.display = 'none';
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
     }
 
     function deleteQuestion(id) {
-      const idx = questions.findIndex(q => q.id === id);
+      const idx = activeQuestions.findIndex(q => q.id === id);
       if (idx === -1) return;
 
-      const removedItem = questions[idx];
-      lastDeletedBackup = { item: removedItem, index: idx };
+      const backup = { item: activeQuestions[idx], index: idx };
+      activeQuestions.splice(idx, 1);
 
-      questions.splice(idx, 1);
-      saveQuestions();
+      persistActiveDeckToLocal();
+      updateDeckMetadataUI();
       renderQuestionList();
       quizState.queue = [];
 
@@ -1614,33 +1196,31 @@
       }
 
       showToast('問題を削除しました', () => {
-        if (!lastDeletedBackup) return;
-        const insertAt = Math.min(lastDeletedBackup.index, questions.length);
-        questions.splice(insertAt, 0, lastDeletedBackup.item);
-        lastDeletedBackup = null;
-        saveQuestions();
+        activeQuestions.splice(Math.min(backup.index, activeQuestions.length), 0, backup.item);
+        persistActiveDeckToLocal();
+        updateDeckMetadataUI();
         renderQuestionList();
         quizState.queue = [];
         showToast('削除を取り消しました');
       });
     }
 
-    function clearSampleQuestions() {
-      const before = questions.length;
-      const removedSamples = questions.filter(q => q.isSample);
-      if (removedSamples.length === 0) return;
-
-      questions = questions.filter(q => !q.isSample);
-      saveQuestions();
+    function clearAllQuestions() {
+      if (activeQuestions.length === 0) return;
+      const backupAll = [...activeQuestions];
+      activeQuestions = [];
+      persistActiveDeckToLocal();
+      updateDeckMetadataUI();
       renderQuestionList();
       quizState.queue = [];
 
-      showToast(`サンプル問題（${before - questions.length}問）を削除しました`, () => {
-        questions = [...questions, ...removedSamples];
-        saveQuestions();
+      showToast('すべての問題を削除しました', () => {
+        activeQuestions = backupAll;
+        persistActiveDeckToLocal();
+        updateDeckMetadataUI();
         renderQuestionList();
         quizState.queue = [];
-        showToast('サンプル問題を復元しました');
+        showToast('すべての問題を復元しました');
       });
     }
 
@@ -1648,17 +1228,17 @@
       const container = document.getElementById('question-list-container');
       const keyword = normalizeText(document.getElementById('search-questions').value);
 
-      const filtered = questions.filter(q => {
+      const filtered = activeQuestions.filter(q => {
         if (!keyword) return true;
         if (normalizeText(q.question).includes(keyword)) return true;
         return q.answers.some(a => normalizeText(a).includes(keyword));
       });
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">${
-          questions.length === 0
-            ? 'まだ問題が登録されていません。上のフォームから問題を作成しましょう！'
-            : '検索条件に一致する問題が見つかりませんでした。'
+        container.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-zinc-500">${
+          activeQuestions.length === 0
+            ? '問題がまだありません。上のフォームから問題を作成しましょう！'
+            : '一致する問題が見つかりませんでした。'
         }</div>`;
         return;
       }
@@ -1666,136 +1246,69 @@
       container.innerHTML = '';
       filtered.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'q-item';
+        card.className = 'bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 transition';
 
-        const mainDiv = document.createElement('div');
-        mainDiv.className = 'q-item-main';
+        const left = document.createElement('div');
+        left.className = 'flex-1 min-w-0';
 
         const qTitle = document.createElement('div');
-        qTitle.className = 'q-item-question';
+        qTitle.className = 'font-bold text-sm sm:text-base text-zinc-100 mb-2 break-words';
         qTitle.textContent = item.question;
 
         const ansList = document.createElement('div');
-        ansList.className = 'q-item-answers';
+        ansList.className = 'flex flex-wrap gap-1.5';
         item.answers.forEach((ans, idx) => {
           const pill = document.createElement('span');
-          pill.className = 'q-ans-pill' + (idx === 0 ? ' primary' : '');
+          pill.className = idx === 0
+            ? 'text-xs px-2.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 font-semibold'
+            : 'text-xs px-2.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-zinc-400';
           pill.textContent = idx === 0 ? ans : `別解: ${ans}`;
           ansList.appendChild(pill);
         });
 
-        mainDiv.appendChild(qTitle);
-        mainDiv.appendChild(ansList);
+        left.appendChild(qTitle);
+        left.appendChild(ansList);
 
-        const actionsDiv = document.createElement('div');
-        actionsDiv.className = 'q-item-actions';
+        const right = document.createElement('div');
+        right.className = 'flex items-center justify-end gap-1.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-800/80';
 
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
-        editBtn.className = 'btn btn-secondary btn-sm';
+        editBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition';
         editBtn.textContent = '編集';
         editBtn.onclick = () => startEditQuestion(item.id);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn btn-danger-soft btn-sm';
+        delBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition';
         delBtn.textContent = '削除';
         delBtn.onclick = () => deleteQuestion(item.id);
 
-        actionsDiv.appendChild(editBtn);
-        actionsDiv.appendChild(delBtn);
+        right.appendChild(editBtn);
+        right.appendChild(delBtn);
 
-        card.appendChild(mainDiv);
-        card.appendChild(actionsDiv);
+        card.appendChild(left);
+        card.appendChild(right);
         container.appendChild(card);
       });
     }
 
-    // =========================================================
-    // 6. Bulk Import & Export
-    // =========================================================
-    function toggleBulkSection() {
-      const body = document.getElementById('bulk-body');
-      const label = document.getElementById('bulk-toggle-label');
-      const isOpen = body.classList.toggle('open');
-      label.textContent = isOpen ? '閉じる ▲' : '開く ▼';
-    }
-
-    function importBulkText() {
-      const textarea = document.getElementById('bulk-textarea');
-      const lines = textarea.value.split(/\r?\n/);
-      let addedCount = 0;
-
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-
-        // Split on first Tab, '=', '＝', ':', or '：'
-        const match = trimmed.match(/^(.+?)[\t=＝:：](.+)$/);
-        if (!match) return;
-
-        const qText = match[1].trim();
-        const ansPart = match[2].trim();
-        const cleanAnswers = parseSplitAnswers([ansPart]);
-
-        if (qText && cleanAnswers.length > 0) {
-          questions.unshift({
-            id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-            isSample: false,
-            question: qText,
-            answers: cleanAnswers
-          });
-          addedCount++;
-        }
-      });
-
-      if (addedCount === 0) {
-        showToast('追加できる行が見つかりませんでした。「問題 = 答え1 / 答え2」の形式で入力してください。');
-        return;
-      }
-
-      textarea.value = '';
-      saveQuestions();
-      renderQuestionList();
-      quizState.queue = [];
-      showToast(`${addedCount}問を一括登録しました！`);
-    }
-
-    function exportQuestionsToTextarea() {
-      const textarea = document.getElementById('bulk-textarea');
-      if (questions.length === 0) {
-        showToast('出力する問題がありません。');
-        return;
-      }
-      textarea.value = questions
-        .map(q => `${q.question} = ${q.answers.join(' / ')}`)
-        .join('\n');
-      textarea.focus();
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast('テキストを出力し、クリップボードにコピーしました！');
-      } catch (e) {
-        showToast('テキストエリアに出力しました。');
-      }
-    }
-
-    // =========================================================
-    // 7. Toast Notification System (with optional Undo)
-    // =========================================================
+    // =========================================================================
+    // 9. トースト通知システム（元に戻す機能付き）
+    // =========================================================================
     function showToast(message, undoCallback = null) {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
-      toast.className = 'toast';
+      toast.className = 'pointer-events-auto bg-zinc-900 border border-zinc-700 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between gap-3 text-xs sm:text-sm transition-all duration-200';
 
-      const msgSpan = document.createElement('span');
-      msgSpan.textContent = message;
-      toast.appendChild(msgSpan);
+      const textSpan = document.createElement('span');
+      textSpan.textContent = message;
+      toast.appendChild(textSpan);
 
       if (typeof undoCallback === 'function') {
         const undoBtn = document.createElement('button');
         undoBtn.type = 'button';
-        undoBtn.className = 'btn btn-primary btn-sm';
+        undoBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-zinc-950 shrink-0';
         undoBtn.textContent = '元に戻す';
         undoBtn.onclick = () => {
           undoCallback();
@@ -1810,20 +1323,13 @@
         if (toast.parentNode) {
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(8px)';
-          toast.style.transition = 'all 0.2s ease';
           setTimeout(() => toast.remove(), 220);
         }
       }, undoCallback ? 5000 : 2800);
     }
 
-    // =========================================================
-    // 8. Initialize App
-    // =========================================================
-    loadQuestions();
-    updateCountsUI();
-    initEditorAnswerRows(['']);
-    renderQuestionList();
-    startQuizSession('all');
+    // アプリ起動
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
